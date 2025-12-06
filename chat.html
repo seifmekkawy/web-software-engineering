@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ProjectZ Chat</title>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=_FWqRzsbRWgYTqhJT3a45iXm4jhFto8irwitOH5zgLaAnrgZ-wkr9wDGBQ3PxRee9IOi5ryxtBnQ59KEzn1YMnn8VtZO3TeFy8wXhpWE1I1XTOt-bjGAK-7PJV2E4ot8f4l2AAT1mlZ9pKzaX8-yUjOA2PU2U0_w8k2SIoxfqT1w_k1gbLGLUGj9n6YmXi6MGmpmQSdNEKyhT3b-t6O089fjYAiX8gRXlXd0-mlWqDU9xIH7iX8txd-n-6JpgHiologANfb596hrheD_DW3rlQ" charset="UTF-8"></script></head>
+<body>
+    <h2>Public Chat Room</h2>
+
+    <div id="messages" style="border:1px solid #ccc; height:300px; width:400px; overflow:auto;"></div>
+    <br>
+
+    <input id="msgInput" type="text" placeholder="Write message..." style="width:300px;">
+    <button onclick="sendMsg()">Send</button>
+
+    <script>
+        const ws = new WebSocket("ws://localhost:8080");
+        const messagesDiv = document.getElementById("messages");
+
+        function addLine(text) {
+            messagesDiv.innerHTML += text + "<br>";
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        ws.onmessage = (event) => {
+            const packet = JSON.parse(event.data);
+
+            if (packet.type === "history") {
+                addLine("=== Chat History ===");
+                packet.data.forEach(msg => {
+                    addLine(`[${msg.timestamp}] ${msg.text}`);
+                });
+                addLine("====================");
+            }
+
+            if (packet.type === "message") {
+                addLine(`[${packet.data.timestamp}] ${packet.data.text}`);
+            }
+        };
+
+        function sendMsg() {
+            const input = document.getElementById("msgInput");
+            if (input.value.trim() !== "") {
+                ws.send(input.value);
+                input.value = "";
+            }
+        }
+    </script>
+</body>
+</html>
